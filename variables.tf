@@ -119,6 +119,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.managed_disks : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_disks : (
+        contains(["Premium_LRS", "PremiumV2_LRS", "Premium_ZRS", "Standard_LRS", "StandardSSD_LRS", "StandardSSD_ZRS", "UltraSSD_LRS"], v.storage_account_type)
+      )
+    ])
+    error_message = "must be one of: Premium_LRS, PremiumV2_LRS, Premium_ZRS, Standard_LRS, StandardSSD_LRS, StandardSSD_ZRS, UltraSSD_LRS"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_disks : (
+        contains(["Copy", "Empty", "FromImage", "Import", "ImportSecure", "Restore", "Upload"], v.create_option)
+      )
+    ])
+    error_message = "must be one of: Copy, Empty, FromImage, Import, ImportSecure, Restore, Upload"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_disks : (
         v.edge_zone == null || (length(v.edge_zone) > 0)
       )
     ])
@@ -131,6 +155,14 @@ EOT
       )
     ])
     error_message = "must be one of: 512, 4096"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_disks : (
+        v.os_type == null || (contains(["Linux", "Windows"], v.os_type))
+      )
+    ])
+    error_message = "must be one of: Linux, Windows"
   }
   validation {
     condition = alltrue([
@@ -183,10 +215,34 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.managed_disks : (
+        v.network_access_policy == null || (contains(["AllowAll", "AllowPrivate", "DenyAll"], v.network_access_policy))
+      )
+    ])
+    error_message = "must be one of: AllowAll, AllowPrivate, DenyAll"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_disks : (
         v.max_shares == null || (v.max_shares >= 2 && v.max_shares <= 10)
       )
     ])
     error_message = "must be between 2 and 10"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_disks : (
+        v.security_type == null || (contains(["ConfidentialVM_VMGuestStateOnlyEncryptedWithPlatformKey", "ConfidentialVM_DiskEncryptedWithPlatformKey", "ConfidentialVM_DiskEncryptedWithCustomerKey"], v.security_type))
+      )
+    ])
+    error_message = "must be one of: ConfidentialVM_VMGuestStateOnlyEncryptedWithPlatformKey, ConfidentialVM_DiskEncryptedWithPlatformKey, ConfidentialVM_DiskEncryptedWithCustomerKey"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_disks : (
+        v.hyper_v_generation == null || (contains(["V1", "V2"], v.hyper_v_generation))
+      )
+    ])
+    error_message = "must be one of: V1, V2"
   }
   validation {
     condition = alltrue([
@@ -204,6 +260,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 18 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
